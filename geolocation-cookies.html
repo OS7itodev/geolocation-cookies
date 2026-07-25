@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geolocation &amp; Cookies</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #e5e7eb;
+  line-height: 1.6;
+  background: #000;
+}
+
+.header {
+  background: #ffd400;
+  color: #000;
+  text-align: center;
+  padding: 30px 20px;
+  border-bottom: 2px solid #ffd400;
+}
+
+.header h1 {
+  font-size: 28px;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+h3.title {
+  color: #ffd400;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+
+.card {
+  background: #0d0d0d;
+  border: 1px solid #ffd400;
+  border-radius: 10px;
+  padding: 26px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  border: 2px solid #ffd400;
+  cursor: pointer;
+  background: #000;
+  color: #ffd400;
+  font-weight: 600;
+}
+
+.btn:hover {
+  background: #ffd400;
+  color: #000;
+}
+
+#geoOutput {
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+#geoOutput a {
+  color: #ffd400;
+  font-weight: 600;
+}
+
+#storageOutput {
+  margin-top: 20px;
+  font-size: 14px;
+  white-space: pre-line;
+  color: #9ca3af;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>Geolocation &amp; Cookies</h1>
+</header>
+
+<main>
+  <h3 class="title">Geolocation</h3>
+  <div class="card">
+    <button class="btn" id="getBtn">Get Location</button>
+    <div id="geoOutput"></div>
+  </div>
+
+  <h3 class="title">Cookies &amp; Web Storage</h3>
+  <div class="card">
+    <div class="buttons">
+      <button class="btn" id="cookieBtn">Add Cookie</button>
+      <button class="btn" id="localBtn">Add Local Storage</button>
+      <button class="btn" id="sessionBtn">Add Session Storage</button>
+    </div>
+    <div id="storageOutput"></div>
+  </div>
+</main>
+
+<script>
+
+var options = {
+  enableHighAccuracy: true,
+  maximumAge: 3000,
+  timeout: 5000
+};
+
+document.getElementById("getBtn").addEventListener("click", function() {
+  navigator.geolocation.getCurrentPosition(onSuccess, onError, options);
+});
+
+function onSuccess(position) {
+  var lat = position.coords.latitude;
+  var lng = position.coords.longitude;
+  var link = "https://www.google.com/maps?q=" + lat + "," + lng;
+  document.getElementById("geoOutput").innerHTML =
+    "Latitude: " + lat + "<br>" +
+    "Longitude: " + lng + "<br>" +
+    "<a href='" + link + "' target='_blank'>Open in Google Maps</a>";
+}
+
+function onError(error) {
+  var message = "";
+  switch (error.code) {
+    case 1:
+      message = "Permission denied";
+      break;
+    case 2:
+      message = "Position unavailable";
+      break;
+    case 3:
+      message = "Request timed out";
+      break;
+    default:
+      message = "Unknown error";
+      break;
+  }
+  document.getElementById("geoOutput").innerHTML = message;
+}
+
+var output = document.getElementById("storageOutput");
+
+document.getElementById("cookieBtn").addEventListener("click", function() {
+  var expireDate = new Date();
+  expireDate.setMonth(expireDate.getMonth() + 1);
+  document.cookie = "username=ali154564;expires=" + expireDate.toUTCString();
+  output.innerHTML = "Cookie saved:\n" + document.cookie;
+});
+
+document.getElementById("localBtn").addEventListener("click", function() {
+  localStorage.setItem("username", "hamda564");
+  var obj = { name: "ali" };
+  localStorage.setItem("obj", JSON.stringify(obj));
+  var saved = JSON.parse(localStorage.getItem("obj"));
+  output.innerHTML =
+    "Local storage saved:\n" +
+    "username = " + localStorage.getItem("username") + "\n" +
+    "obj.name = " + saved.name;
+});
+
+document.getElementById("sessionBtn").addEventListener("click", function() {
+  sessionStorage.setItem("username", "hamda564");
+  output.innerHTML =
+    "Session storage saved:\n" +
+    "username = " + sessionStorage.getItem("username");
+});
+
+</script>
+
+</body>
+</html>
